@@ -3,8 +3,14 @@
 {
   imports = [ inputs.agenix-rekey.flakeModule ];
 
-  perSystem = _: {
-    # Configure agenix-rekey with our NixOS configurations
-    agenix-rekey.nixosConfigurations = self.nixosConfigurations;
-  };
+  perSystem =
+    { pkgs, ... }:
+    {
+      agenix-rekey = {
+        # Configure agenix-rekey with our NixOS configurations
+        inherit (self) nixosConfigurations;
+        # rage can't read post-quantum identities.
+        agePackage = pkgs.age;
+      };
+    };
 }
