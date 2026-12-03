@@ -81,7 +81,7 @@ jobs:
           hostPlatform: aarch64-linux
           name: popper
           runsOn: ubuntu-22.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 360
   build-darwin-host:
     environment: ci
     name: ${{ matrix.attrs.name }} (${{ matrix.attrs.hostPlatform }})

@@ -190,6 +190,9 @@ in
           build = {
             name = "\${{ matrix.attrs.name }} (\${{ matrix.attrs.hostPlatform }})";
             environment = "ci";
+            # riemann's vendor kernel isn't in any public cache, and compiling it
+            # on the 4-core ARM runner takes longer than the default hour.
+            timeout-minutes = 360;
             strategy = {
               fail-fast = false;
               matrix.attrs = nixosHosts ++ homeHosts;
