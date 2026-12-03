@@ -32,6 +32,9 @@
           ControlPersist = "30m";
           KbdInteractiveAuthentication = "no";
           StrictHostKeyChecking = "ask";
+          # Learn hosts' new ML-DSA keys over already-trusted connections.
+          # VerifyHostKeyDNS turns this off by default.
+          UpdateHostKeys = "yes";
           VerifyHostKeyDNS = "yes";
         };
       };
