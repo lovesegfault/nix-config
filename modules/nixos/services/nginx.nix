@@ -16,6 +16,9 @@
       email = "bernardo@meurer.org";
       environmentFile = config.age.secrets.acme.path;
       dnsProvider = "cloudflare";
+      # Let's Encrypt doesn't issue ML-DSA certificates; P-384 is the interim
+      # choice over the default P-256.
+      keyType = "ec384";
     };
   };
 
