@@ -42,12 +42,12 @@ in
         imports = [ self.nixosModules.nix ];
         virtualisation = {
           # Defaults are 1 core / 3GiB / 20GiB, too small for kernel builds.
-          # Leave the 4 E-cores to macOS. The disk is sparse and wiped on
-          # every restart (ephemeral).
-          cores = 10;
+          # All 14 cores, with 2GiB of RAM each. The disk is sparse and wiped
+          # on every restart (ephemeral).
+          cores = 14;
           darwin-builder = {
             diskSize = 100 * 1024;
-            memorySize = 16 * 1024;
+            memorySize = 28 * 1024;
           };
           host.pkgs = lib.mkForce (pkgs.extend (final: _: { nix = final.nixVersions.latest; }));
         };
