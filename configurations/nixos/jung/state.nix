@@ -1,4 +1,3 @@
-{ config, ... }:
 {
   age.identityPaths = [ "/nix/state/etc/ssh/ssh_host_ed25519_key" ];
 
@@ -12,10 +11,6 @@
       }
       "/var/lib/iwd"
       "/var/lib/nixos"
-      {
-        directory = "/var/lib/roon-server";
-        inherit (config.services.roon-server) user group;
-      }
       "/var/lib/tailscale"
       "/var/log"
     ];

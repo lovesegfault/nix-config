@@ -92,6 +92,12 @@
       };
     };
 
+    # Virtual machines
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Build tools
     nix-fast-build = {
       url = "github:Mic92/nix-fast-build";

@@ -1,68 +1,161 @@
-{ config, ... }:
+# Roon is proprietary and ARC leaves one of its ports open to the internet, so
+# it gets a VM to itself. The VM is a separate machine on the LAN: macvtap keeps
+# it from talking to jung, and it isn't on the tailnet.
+#
+# There's no way to log into it. Its journal goes to microvm@roon.service's, and
+# Roon's own logs are in /nix/state/var/lib/roon-server.
+{ config, flake, ... }:
+let
+  inherit (flake) inputs;
+
+  state = "/nix/state/var/lib/roon-server";
+  music = "/mnt/music";
+
+  # Who owns the files in ${state}.
+  uid = 986;
+  gid = 978;
+
+  guest =
+    { modulesPath, ... }:
+    let
+      mac = "52:6f:6f:6e:00:01";
+    in
+    {
+      imports = [ "${modulesPath}/profiles/headless.nix" ];
+
+      microvm = {
+        hypervisor = "cloud-hypervisor";
+        vcpu = 4;
+        mem = 8192;
+        machineId = "076a3e3d-8cba-433b-a596-bb99d77ec2ac";
+        # How it tells systemd on jung that it's done booting.
+        vsock.cid = 3;
+        interfaces = [
+          {
+            type = "macvtap";
+            id = "vm-roon";
+            inherit mac;
+            macvtap = {
+              link = "eno1";
+              mode = "bridge";
+            };
+          }
+        ];
+        shares = [
+          {
+            proto = "virtiofs";
+            tag = "state";
+            source = state;
+            mountPoint = "/var/lib/roon-server";
+          }
+          {
+            proto = "virtiofs";
+            tag = "music";
+            source = music;
+            # Roon's database refers to the music by path.
+            mountPoint = music;
+            readOnly = true;
+          }
+        ];
+      };
+
+      networking = {
+        firewall = {
+          allowedTCPPorts = [ 55000 ]; # ARC
+          allowedUDPPorts = [
+            5353 # mDNS
+            55000 # ARC
+          ];
+        };
+        nftables.enable = true;
+        useDHCP = false;
+        useNetworkd = true;
+      };
+
+      systemd.network.networks.lan = {
+        matchConfig.MACAddress = mac;
+        DHCP = "yes";
+        # So the router can give it a fixed address by MAC.
+        dhcpV4Config.ClientIdentifier = "mac";
+      };
+
+      services = {
+        journald.settings.Journal = {
+          ForwardToConsole = true;
+          MaxLevelConsole = "info";
+          TTYPath = "/dev/ttyS0";
+        };
+        resolved.settings.Resolve = {
+          LLMNR = "false";
+          MulticastDNS = "false";
+        };
+        roon-server = {
+          enable = true;
+          openFirewall = true;
+        };
+      };
+
+      # Keep it unprivileged inside the VM, too. MemoryDenyWriteExecute is out
+      # because .NET JITs.
+      systemd.services.roon-server.serviceConfig = {
+        CapabilityBoundingSet = [ "" ];
+        LockPersonality = true;
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectProc = "invisible";
+        ProtectSystem = "strict";
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_NETLINK"
+          "AF_UNIX"
+        ];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
+        SystemCallErrorNumber = "EPERM";
+        SystemCallFilter = [
+          "@system-service"
+          "~@privileged"
+        ];
+      };
+
+      system = { inherit (config.system) stateVersion; };
+      time = { inherit (config.time) timeZone; };
+
+      users = {
+        allowNoPasswordLogin = true;
+        mutableUsers = false;
+        groups = {
+          media = {
+            inherit (config.users.groups.media) gid;
+            members = [ "roon-server" ];
+          };
+          roon-server = { inherit gid; };
+        };
+        users.roon-server = { inherit uid; };
+      };
+    };
+in
 {
-  networking.firewall = {
-    allowedTCPPorts = [ 55000 ];
-    allowedUDPPorts = [ 55000 ];
-  };
+  imports = [ inputs.microvm.nixosModules.host ];
 
-  services.roon-server = {
-    enable = true;
-    openFirewall = true;
-  };
+  microvm.vms.roon.config = guest;
 
-  # Roon is proprietary and its ARC port is open to the internet, so give it as
-  # little as it can run with. MemoryDenyWriteExecute is out because .NET JITs,
-  # and ProcSubset=pid because ALSA needs /proc/asound.
-  systemd.services.roon-server.serviceConfig = {
-    # It can only write to its own state, and can't change the music.
-    ProtectSystem = "strict";
-    ProtectHome = true;
-    PrivateTmp = true;
-    InaccessiblePaths = [ "-/nix/state" ];
-    TemporaryFileSystem = [ "/mnt:ro" ];
-    BindReadOnlyPaths = [
-      "/mnt/music"
-      "/mnt/music-opus"
-    ];
+  systemd.services."microvm-virtiofsd@roon".unitConfig.RequiresMountsFor = [ music ];
 
-    # Sound cards only.
-    DevicePolicy = "closed";
-    DeviceAllow = [ "char-alsa rw" ];
-
-    # It needs the LAN for endpoints and the internet for streaming, but jung's
-    # place on the tailnet would let it reach every other host.
-    IPAddressDeny = [
-      "100.64.0.0/10"
-      "fd7a:115c:a1e0::/48"
-    ];
-    RestrictAddressFamilies = [
-      "AF_INET"
-      "AF_INET6"
-      "AF_NETLINK"
-      "AF_UNIX"
-    ];
-
-    CapabilityBoundingSet = [ "" ];
-    LockPersonality = true;
-    NoNewPrivileges = true;
-    ProtectClock = true;
-    ProtectControlGroups = true;
-    ProtectHostname = true;
-    ProtectKernelLogs = true;
-    ProtectKernelModules = true;
-    ProtectKernelTunables = true;
-    ProtectProc = "invisible";
-    RemoveIPC = true;
-    RestrictNamespaces = true;
-    RestrictRealtime = true;
-    RestrictSUIDSGID = true;
-    SystemCallArchitectures = "native";
-    SystemCallErrorNumber = "EPERM";
-    SystemCallFilter = [
-      "@system-service"
-      "~@privileged"
-    ];
-  };
-
-  users.groups.media.members = [ config.services.roon-server.user ];
+  # microvm.nix turns these on for VMs that share memory or a bridge. This one
+  # does neither: the first is a side channel, and the second lets any user add
+  # interfaces to any bridge.
+  hardware.ksm.enable = false;
+  security.wrappers.qemu-bridge-helper.enable = false;
 }

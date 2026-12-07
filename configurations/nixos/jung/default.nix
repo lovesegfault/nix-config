@@ -172,10 +172,6 @@ in
         Requires = mountPointUnits;
         After = mountPointUnits;
       };
-      roon-server.unitConfig = {
-        Requires = mountPointUnits;
-        After = mountPointUnits;
-      };
     };
 
   swapDevices = [ { device = "/dev/disk/by-uuid/a66412e6-ff55-4053-b436-d066319ed922"; } ];
