@@ -54,6 +54,9 @@ in
       allowSystemControl = true;
       settings = {
         authorization = {
+          # FIXME: anyone on the LAN can run the printer, heaters included.
+          # Narrow this to the tailnet, or make Moonraker require logins.
+          #
           # No logins on the LAN or tailnet. Mainsail only listens on IPv4
           # (below), so these cover every client that can reach it.
           trusted_clients = [
