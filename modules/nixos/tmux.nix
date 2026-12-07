@@ -44,6 +44,10 @@ in
       set -as terminal-features ",alacritty*:extkeys,foot*:extkeys,xterm*:extkeys"
       set -as terminal-features ",alacritty*:clipboard,foot*:clipboard,xterm*:clipboard"
 
+      # extkeys above only describes the outer terminal; this lets programs in panes
+      # request modified keys too (e.g. Shift+Enter for a newline in Claude Code)
+      set -s extended-keys on
+
       # recommended by vim.health
       set-option -g focus-events on
 
