@@ -33,9 +33,9 @@
             python3Packages.pyflakes
 
             # Misc
+            age
             jq
             pre-commit
-            rage
           ]
           ++ (builtins.attrValues config.treefmt.build.programs)
           ++ config.pre-commit.settings.enabledPackages;
