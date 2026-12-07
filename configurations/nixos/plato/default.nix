@@ -208,7 +208,9 @@ in
   virtualisation = {
     containers = {
       containersConf.settings.containers.annotations = [ "run.oci.keep_original_groups=1" ];
-      storage.settings.storage = {
+      # Rootful only: rootless podman can't write to these paths or use the
+      # ZFS driver, and fails outright if it's given them.
+      storage.rootful.settings.storage = {
         driver = "zfs";
         graphroot = "/var/lib/containers/storage";
         runroot = "/run/containers/storage";
