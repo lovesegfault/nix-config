@@ -21,7 +21,6 @@ in
     self.nixosModules.users-bemeurer
     self.nixosModules.hardware-efi
     self.nixosModules.hardware-fast-networking
-    self.nixosModules.hardware-no-mitigations
     self.nixosModules.hardware-zfs
     self.nixosModules.pam-limits
     self.nixosModules.services-cloudflare-ddns
