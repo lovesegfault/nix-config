@@ -7,6 +7,9 @@ in
 {
   stylix = {
     enable = true;
+    # TODO: drop once https://github.com/nix-community/stylix/pull/2570 is merged.
+    # Until then Stylix thinks it's a release behind everything else.
+    enableReleaseChecks = false;
     base16Scheme = "${inputs.tinted-schemes}/base16/ayu-dark.yaml";
     # XXX: We fetchurl from the repo because flakes don't support git-lfs assets
     image = pkgs.fetchurl {
