@@ -8,7 +8,6 @@ in
     {
       package = pkgs.nixVersions.latest;
       settings = {
-        accept-flake-config = true;
         allowed-users = [ "@wheel" ];
         build-users-group = "nixbld";
         builders-use-substitutes = true;
