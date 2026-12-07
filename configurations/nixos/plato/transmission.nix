@@ -50,6 +50,11 @@ in
 
   systemd.services.transmission = {
     after = [ "zfs-mount.service" ];
-    serviceConfig.BindPaths = [ "/mnt/movies" ];
+    serviceConfig = {
+      BindPaths = [ "/mnt/movies" ];
+      # After a reboot, with nothing cached, it takes longer than the default 90
+      # seconds to load all of the torrents.
+      TimeoutStartSec = "15min";
+    };
   };
 }
