@@ -2,6 +2,9 @@
 {
   perSystem.pre-commit = {
     check.enable = true;
+    # Encrypted files. Post-quantum ones start with enough ASCII to pass for text,
+    # and the hooks that fix whitespace would corrupt them.
+    settings.excludes = [ "\\.age$" ];
     settings.hooks = {
       actionlint.enable = true;
       check-added-large-files.enable = true;
