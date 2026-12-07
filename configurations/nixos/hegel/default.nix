@@ -70,7 +70,7 @@ in
   ];
 
   # agenix-rekey host pubkey
-  age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJbG3jf2G3BJCIiL51Kfa9gfXGLiyU71IwW0siMQtf+7";
+  age.rekey.hostPubkey = ./age.pub;
 
   networking = {
     hostId = "65618eec";

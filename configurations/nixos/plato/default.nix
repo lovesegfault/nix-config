@@ -77,7 +77,7 @@ in
   ];
 
   # agenix-rekey host pubkey
-  age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDMExNPuG3+sl9qozno4cTmPEJSH8GGhoaReQsnpFaih";
+  age.rekey.hostPubkey = ./age.pub;
 
   networking = {
     # The fwdrop jail below reads these.

@@ -126,7 +126,7 @@ in
     };
   };
 
-  # agenix-rekey host pubkey
+  # TODO: switch to a post-quantum key, like the other hosts, once it's online.
   age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUZPmPTATZ4nBWstPqlUiguvxr26XWAE9BGPVNNRBR5";
 
   hardware = {

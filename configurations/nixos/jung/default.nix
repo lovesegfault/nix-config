@@ -106,7 +106,7 @@ in
   };
 
   # agenix-rekey host pubkey
-  age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHws1wwXYHDmU+Bjcbw8IZv2V+fbxaTDQc44XoUQ604t";
+  age.rekey.hostPubkey = ./age.pub;
 
   hardware.graphics.enable = true;
 

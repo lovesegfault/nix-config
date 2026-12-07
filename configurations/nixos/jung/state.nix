@@ -1,5 +1,6 @@
 {
-  age.identityPaths = [ "/nix/state/etc/ssh/ssh_host_ed25519_key" ];
+  # Made on the host with `age-keygen -pq`; its public half is in age.pub.
+  age.identityPaths = [ "/nix/state/etc/age/key" ];
 
   environment.persistence."/nix/state" = {
     directories = [

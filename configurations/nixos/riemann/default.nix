@@ -46,6 +46,7 @@ in
     ];
   };
 
+  # TODO: switch to a post-quantum key, like the other hosts, once it's online.
   age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICxIQV5CtcR4kXrAC5sTw7OyyoYdOzVXnc5UPrM2TQSy";
 
   fileSystems = {
