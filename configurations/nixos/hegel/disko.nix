@@ -26,6 +26,12 @@
               content = {
                 type = "swap";
                 discardPolicy = "both";
+                # Everything else on this disk but /boot is encrypted, so don't
+                # let memory reach it in the clear.
+                randomEncryption = {
+                  enable = true;
+                  allowDiscards = true;
+                };
               };
             };
             zfs = {
