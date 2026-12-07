@@ -192,10 +192,7 @@ in
         Multicast = true;
         RequiredForOnline = "routable";
       };
-      networkConfig = {
-        MulticastDNS = true;
-        LLMNR = true;
-      };
+      networkConfig.MulticastDNS = true;
     };
     wifi = {
       DHCP = "yes";
@@ -203,10 +200,7 @@ in
       dhcpV4Config.RouteMetric = 40;
       ipv6AcceptRAConfig.RouteMetric = 40;
       linkConfig.Multicast = true;
-      networkConfig = {
-        MulticastDNS = true;
-        LLMNR = true;
-      };
+      networkConfig.MulticastDNS = true;
     };
   };
 

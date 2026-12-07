@@ -1,13 +1,7 @@
 { lib, ... }:
 {
   networking = {
-    firewall = {
-      allowedTCPPorts = [ 5355 ];
-      allowedUDPPorts = [
-        5353
-        5355
-      ];
-    };
+    firewall.allowedUDPPorts = [ 5353 ];
     networkmanager.dns = "systemd-resolved";
   };
 
@@ -16,7 +10,7 @@
     settings.Resolve = {
       DNSSEC = "allow-downgrade";
       Domains = "~.";
-      LLMNR = "true";
+      LLMNR = "false";
       MulticastDNS = true;
       FallbackDNS = [
         "1.1.1.1"
