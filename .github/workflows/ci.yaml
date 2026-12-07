@@ -41,10 +41,6 @@ jobs:
       fail-fast: false
       matrix:
         attrs:
-        - attr: nixosConfigurations.comte.config.system.build.toplevel
-          hostPlatform: x86_64-linux
-          name: comte
-          runsOn: ubuntu-24.04
         - attr: nixosConfigurations.hegel.config.system.build.toplevel
           hostPlatform: x86_64-linux
           name: hegel
