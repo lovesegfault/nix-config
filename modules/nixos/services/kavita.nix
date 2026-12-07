@@ -21,7 +21,8 @@ in
   services = {
     kavita = {
       enable = true;
-      tokenKeyFile = config.age.secrets.kavitaToken.path;
+      # Fills in the @token_key@ placeholder that settings.TokenKey defaults to.
+      credentials.token_key = config.age.secrets.kavitaToken.path;
       # nginx is the only consumer; don't bind on the network.
       settings.IpAddresses = "127.0.0.1";
     };
