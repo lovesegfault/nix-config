@@ -153,6 +153,10 @@ in
         pkgs.ipset
         pkgs.nftables
       ];
+      # By default fail2ban opens the journal files that exist when it starts,
+      # and dies for good if one is gone after a rotation. With rotated=1 it
+      # follows the journal as a whole.
+      jails.DEFAULT.settings.backend = lib.mkForce "systemd[rotated=1]";
       jails.fwdrop.settings = {
         enabled = true;
         filter = "fwdrop";
