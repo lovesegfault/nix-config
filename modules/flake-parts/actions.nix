@@ -3,6 +3,7 @@
   inputs,
   self,
   lib,
+  flake-parts-lib,
   ...
 }:
 let
@@ -137,7 +138,13 @@ in
 {
   imports = [ inputs.actions-nix.flakeModules.default ];
 
-  flake.actions-nix = {
+  # actions.nix feeds this option's value back in as a definition, including the
+  # alias for `defaultValues`'s old name, and then warns that we used it.
+  options.flake = flake-parts-lib.mkSubmoduleOptions {
+    actions-nix = lib.mkOption { apply = value: removeAttrs value [ "defaults" ]; };
+  };
+
+  config.flake.actions-nix = {
     pre-commit.enable = true;
 
     defaultValues.jobs = {
