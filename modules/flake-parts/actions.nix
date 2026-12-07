@@ -62,7 +62,9 @@ let
     cache = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"; # v6.1.0
     cachix = "cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d"; # v18
     checkout = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"; # v7.0.1
+    download-artifact = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"; # v8.0.2
     nix-installer = "DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa"; # v23
+    upload-artifact = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"; # v7.0.2
   };
 
   # Reusable step definitions
@@ -262,53 +264,102 @@ in
           workflow_dispatch = { };
         };
 
-        permissions = {
-          contents = "write";
-          pull-requests = "write";
-        };
+        permissions = { };
 
-        jobs.regenerate = {
-          runs-on = "ubuntu-24.04";
-          environment = "renovate";
-          # Only run for Renovate PRs or manual dispatch
-          "if" = "github.actor == 'renovate[bot]' || github.event_name == 'workflow_dispatch'";
-          steps = [
-            (
-              steps.checkout
-              // {
+        jobs = {
+          # This runs code from flake inputs that nobody has reviewed yet, so it
+          # gets no secrets, and only hands a patch to the job that has them.
+          render = {
+            runs-on = "ubuntu-24.04";
+            # Only run for Renovate PRs or manual dispatch
+            "if" = "github.actor == 'renovate[bot]' || github.event_name == 'workflow_dispatch'";
+            steps = [
+              (
+                steps.checkout
+                // {
+                  "with" = steps.checkout."with" // {
+                    ref = "\${{ github.head_ref || github.ref_name }}";
+                  };
+                }
+              )
+              steps.nixInstaller
+              steps.nixCache
+              {
+                name = "Regenerate workflows";
+                run = ''
+                  nix run '${flakeRef}#render-workflows'
+                  git add --intent-to-add .github/workflows/
+                  git diff -- .github/workflows/ > "$RUNNER_TEMP/workflows.patch"
+                '';
+              }
+              {
+                uses = actions.upload-artifact;
                 "with" = {
-                  ref = "\${{ github.head_ref || github.ref_name }}";
-                  token = "\${{ secrets.PAT }}";
-                  fetch-depth = 2;
+                  name = "workflows";
+                  path = "\${{ runner.temp }}/workflows.patch";
+                  if-no-files-found = "error";
                 };
               }
-            )
-            steps.nixInstaller
-            steps.nixCache
-            steps.cachix
-            {
-              name = "Regenerate workflows";
-              run = "nix run .#render-workflows";
-            }
-            {
-              name = "Amend commit with regenerated workflows";
-              run = ''
-                git config user.name "hatesegfault"
-                git config user.email "bernardo+hatesegfault@meurer.org"
-                git add .github/workflows/
-                git diff --staged --quiet || git commit --amend --no-edit
-                git push --force-with-lease
-              '';
-            }
-            {
-              uses = actions.automerge;
-              "with" = {
-                token = "\${{ secrets.PAT }}";
-                pull-request-number = "\${{ github.event.pull_request.number }}";
-                merge-method = "rebase";
-              };
-            }
-          ];
+            ];
+          };
+
+          push = {
+            runs-on = "ubuntu-24.04";
+            environment = "renovate";
+            needs = [ "render" ];
+            steps = [
+              (
+                steps.checkout
+                // {
+                  "with" = {
+                    ref = "\${{ github.head_ref || github.ref_name }}";
+                    token = "\${{ secrets.PAT }}";
+                    fetch-depth = 2;
+                  };
+                }
+              )
+              {
+                uses = actions.download-artifact;
+                "with" = {
+                  name = "workflows";
+                  path = "\${{ runner.temp }}";
+                };
+              }
+              # A patch that could change anything else could add a workflow that
+              # reads this job's secrets.
+              {
+                name = "Apply the patch if it only updates pinned actions";
+                run = ''
+                  workflows() {
+                    git ls-files -z .github/workflows/ | xargs -0 sed -E 's/@[0-9a-f]{40}$/@/'
+                  }
+                  before="$(workflows)"
+                  git apply --allow-empty --index --include='.github/workflows/*' "$RUNNER_TEMP/workflows.patch"
+                  if [ "$before" != "$(workflows)" ]; then
+                    echo "::error::The patch does more than update pinned actions. Run 'nix run .#render-workflows' locally and review it."
+                    exit 1
+                  fi
+                '';
+              }
+              {
+                name = "Amend commit with regenerated workflows";
+                run = ''
+                  git config user.name "hatesegfault"
+                  git config user.email "bernardo+hatesegfault@meurer.org"
+                  git diff --staged --quiet || git commit --amend --no-edit
+                  git push --force-with-lease
+                '';
+              }
+              {
+                uses = actions.automerge;
+                "with" = {
+                  token = "\${{ secrets.PAT }}";
+                  pull-request-number = "\${{ github.event.pull_request.number }}";
+                  merge-method = "rebase";
+                };
+              }
+            ];
+          };
         };
       };
     };
