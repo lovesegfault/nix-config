@@ -126,8 +126,18 @@ in
     };
   };
 
-  # TODO: switch to a post-quantum key, like the other hosts, once it's online.
-  age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUZPmPTATZ4nBWstPqlUiguvxr26XWAE9BGPVNNRBR5";
+  # FIXME: it can't have secrets until it has a post-quantum key. Once it's back
+  # online, run `age-keygen -pq -o /nix/state/etc/age/key` on it as root, save the
+  # public half as ./age.pub, replace this and the check below with
+  #   age.identityPaths = [ "/nix/state/etc/age/key" ];
+  #   age.rekey.hostPubkey = ./age.pub;
+  # and run `agenix rekey -a`.
+  age.secrets = lib.mkForce { };
+  # Without a password there's no logging in or using sudo.
+  system.preSwitchChecks.passwords = ''
+    echo "spinoza has no passwords, so this would lock you out. See the FIXME in its configuration." >&2
+    exit 1
+  '';
 
   hardware = {
     sane.enable = true;

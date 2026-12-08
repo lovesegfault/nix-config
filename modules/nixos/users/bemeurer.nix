@@ -45,7 +45,7 @@
     shell = pkgs.zsh;
     uid = 8888;
 
-    hashedPasswordFile = config.age.secrets.bemeurerPassword.path;
+    hashedPasswordFile = config.age.secrets.bemeurerPassword.path or null;
   };
 
   programs._1password-gui.polkitPolicyOwners = [ "bemeurer" ];

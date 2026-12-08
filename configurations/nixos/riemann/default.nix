@@ -46,8 +46,13 @@ in
     ];
   };
 
-  # TODO: switch to a post-quantum key, like the other hosts, once it's online.
-  age.rekey.hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICxIQV5CtcR4kXrAC5sTw7OyyoYdOzVXnc5UPrM2TQSy";
+  # FIXME: it can't have secrets until it has a post-quantum key. Once it's back
+  # online, run `age-keygen -pq -o /etc/age/key` on it as root, save the
+  # public half as ./age.pub, replace this with
+  #   age.identityPaths = [ "/etc/age/key" ];
+  #   age.rekey.hostPubkey = ./age.pub;
+  # and run `agenix rekey -a`.
+  age.secrets = lib.mkForce { };
 
   fileSystems = {
     # btrfs with zstd:1 benchmarked best on the SD card riemann started on:

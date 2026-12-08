@@ -81,8 +81,7 @@ in
           type = "mldsa44-ed25519";
           path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
         }
-        # Clients that haven't learned the ML-DSA key yet still need these, and
-        # agenix decrypts with the ed25519 one.
+        # Clients that haven't learned the ML-DSA key yet still need these.
         {
           type = "ed25519";
           path = "/etc/ssh/ssh_host_ed25519_key";
@@ -127,6 +126,6 @@ in
 
   users = {
     mutableUsers = false;
-    users.root.hashedPasswordFile = config.age.secrets.rootPassword.path;
+    users.root.hashedPasswordFile = config.age.secrets.rootPassword.path or null;
   };
 }
