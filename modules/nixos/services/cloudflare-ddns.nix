@@ -28,22 +28,19 @@ in
   systemd.services.cloudflare-ddns = {
     # "tailscaled has started" does not mean tailscale0 has its addresses
     # yet: detection right after boot finds a bare interface and the first
-    # update is pushed back a whole cron interval. Gate on the interface
-    # reaching "routable" (carrier + a global-scope address) instead.
-    # wait-online tracks explicitly named interfaces even though tailscale0
-    # is unmanaged by networkd. Wants= rather than Requires= so that a boot
-    # without connectivity still starts the daemon (after wait-online's
-    # timeout) and lets its own retry loop take over.
-    after = [
-      "tailscaled.service"
-      "systemd-networkd-wait-online@tailscale0:routable.service"
-    ];
-    wants = [
-      "tailscaled.service"
-      "systemd-networkd-wait-online@tailscale0:routable.service"
-    ];
+    # update is pushed back a whole cron interval. Gate on Tailscale's own
+    # target instead. (Not systemd-networkd-wait-online@tailscale0: that holds
+    # up network-online.target, which tailscaled waits for, so neither would
+    # get anywhere.) Wants= rather than Requires= so that a boot without
+    # connectivity still starts the daemon (after the timeout below) and lets
+    # its own retry loop take over.
+    after = [ "tailscale-online.target" ];
+    wants = [ "tailscale-online.target" ];
     # Interface enumeration on Linux requires a netlink socket, which the
     # upstream module's RestrictAddressFamilies sandbox does not admit.
     serviceConfig.RestrictAddressFamilies = [ "AF_NETLINK" ];
   };
+
+  # It waits forever by default.
+  systemd.services.tailscale-wait-online.serviceConfig.TimeoutStartSec = "2min";
 }
