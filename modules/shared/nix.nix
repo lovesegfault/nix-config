@@ -62,7 +62,9 @@ in
       settings = {
         # Causes annoying "cannot link ... to ...: File exists" errors on Darwin
         auto-optimise-store = false;
-        sandbox = false;
+        # Not "true", which refuses to build packages that bring their own sandbox
+        # profile, like marksman.
+        sandbox = "relaxed";
       };
       daemonIOLowPriority = false;
     })
