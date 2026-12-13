@@ -10,7 +10,7 @@ let
   # Platform mappings: Nix system -> GitHub runner
   platforms = {
     x86_64-linux.os = "ubuntu-24.04";
-    aarch64-linux.os = "ubuntu-22.04-arm";
+    aarch64-linux.os = "ubuntu-24.04-arm";
     aarch64-darwin = {
       os = "macos-15";
       equivalentLinuxPlatform = "aarch64-linux";

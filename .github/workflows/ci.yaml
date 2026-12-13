@@ -56,7 +56,7 @@ jobs:
         - attr: nixosConfigurations.riemann.config.system.build.toplevel
           hostPlatform: aarch64-linux
           name: riemann
-          runsOn: ubuntu-22.04-arm
+          runsOn: ubuntu-24.04-arm
         - attr: nixosConfigurations.spinoza.config.system.build.toplevel
           hostPlatform: x86_64-linux
           name: spinoza
@@ -72,7 +72,7 @@ jobs:
         - attr: homeConfigurations.popper.activationPackage
           hostPlatform: aarch64-linux
           name: popper
-          runsOn: ubuntu-22.04-arm
+          runsOn: ubuntu-24.04-arm
     timeout-minutes: 360
   build-darwin-host:
     environment: ci
@@ -112,7 +112,7 @@ jobs:
         attrs:
         - attr: darwinConfigurations.poincare.config.system.build.toplevel
           equivalentLinuxPlatform: aarch64-linux
-          equivalentLinuxRunner: ubuntu-22.04-arm
+          equivalentLinuxRunner: ubuntu-24.04-arm
           hostPlatform: aarch64-darwin
           linuxBuilderAttr: darwinConfigurations.poincare.config.nix.linux-builder.package.nixosConfig.system.build.toplevel
           name: poincare
@@ -155,7 +155,7 @@ jobs:
         attrs:
         - attr: darwinConfigurations.poincare.config.system.build.toplevel
           equivalentLinuxPlatform: aarch64-linux
-          equivalentLinuxRunner: ubuntu-22.04-arm
+          equivalentLinuxRunner: ubuntu-24.04-arm
           hostPlatform: aarch64-darwin
           linuxBuilderAttr: darwinConfigurations.poincare.config.nix.linux-builder.package.nixosConfig.system.build.toplevel
           name: poincare
@@ -211,7 +211,7 @@ jobs:
         systems:
         - os: ubuntu-24.04
           platform: x86_64-linux
-        - os: ubuntu-22.04-arm
+        - os: ubuntu-24.04-arm
           platform: aarch64-linux
         - os: macos-15
           platform: aarch64-darwin
