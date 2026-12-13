@@ -29,9 +29,9 @@
           "<space>e" = "open_float";
         };
         lspBuf = {
-          "ca" = "code_action";
           "gD" = "declaration";
           "K" = "hover";
+          "<space>ca" = "code_action";
           "<space>rn" = "rename";
         };
         extra = lib.mkMerge [
