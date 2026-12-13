@@ -92,7 +92,6 @@ in
     ];
 
     grafana = {
-      declarativePlugins = with pkgs.grafanaPlugins; [ grafana-piechart-panel ];
       settings.panels.disable_sanitize_html = true;
       provision.datasources.settings = {
         apiVersion = 1;
