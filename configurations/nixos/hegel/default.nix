@@ -95,6 +95,14 @@ in
   };
 
   services = {
+    avahi = {
+      enable = true;
+      nssmdns4 = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+      };
+    };
     chrony = {
       enable = true;
       servers = [
@@ -134,6 +142,11 @@ in
     nginx.resolver.addresses = [ "127.0.0.1:5335" ];
     fwupd.enable = true;
     smartd.enable = true;
+    tailscale = {
+      useRoutingFeatures = "server";
+      extraSetFlags = [ "--advertise-routes=10.0.0.0/23" ];
+    };
+
     zfs = {
       autoScrub = {
         enable = true;
@@ -150,6 +163,7 @@ in
   systemd.network.networks.eth0 = {
     DHCP = "yes";
     matchConfig.MACAddress = "bc:fc:e7:eb:17:d4";
+    networkConfig.IPv6AcceptRA = true;
     dhcpV4Config.RouteMetric = 10;
     ipv6AcceptRAConfig.RouteMetric = 10;
   };
