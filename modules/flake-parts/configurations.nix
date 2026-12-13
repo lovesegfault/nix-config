@@ -15,21 +15,14 @@ let
   mkNixos = mkLinuxSystem { home-manager = false; };
   mkDarwin = mkMacosSystem { home-manager = false; };
 
-  # Helper to get pkgs for a given system (matches perSystem in overlays.nix)
-  pkgsFor =
-    system:
-    import inputs.nixpkgs {
-      inherit system;
-      overlays = [ self.overlays.default ];
-      config = {
-        allowUnfree = true;
-        allowAliases = true;
-      };
-    };
-
-  # Wrapper for mkHomeConfiguration that takes hostname and system
+  # Wrapper for mkHomeConfiguration that takes hostname and system.
+  # The config and overlays come from modules/shared/nixpkgs.nix. Home Manager
+  # adds those overlays to the ones pkgs has, so here they'd be applied twice.
   mkHome =
-    hostname: system: mkHomeConfiguration (pkgsFor system) (self + "/configurations/home/${hostname}");
+    hostname: system:
+    mkHomeConfiguration (import inputs.nixpkgs { inherit system; }) (
+      self + "/configurations/home/${hostname}"
+    );
 
   # Auto-discover hosts: each subdirectory of `dir` becomes a configuration
   discoverHosts =
