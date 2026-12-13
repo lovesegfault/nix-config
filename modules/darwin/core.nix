@@ -65,5 +65,10 @@ in
     stateVersion = lib.mkDefault 6;
     defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
     tools.darwin-uninstaller.enable = false;
+    # Finder caches an entry for every path in the store, and can get stuck
+    # rescanning them. c.f. https://github.com/NixOS/nix-installer/pull/183
+    activationScripts.extraActivation.text = ''
+      /usr/bin/chflags hidden /nix
+    '';
   };
 }
