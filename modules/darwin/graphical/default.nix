@@ -115,11 +115,11 @@ in
       }
     ];
     masApps = {
-      "Keynote" = 409183694;
+      "Keynote" = 361285480;
       "Magnet" = 441258766;
       "Noizio" = 928871589;
-      "Numbers" = 409203825;
-      "Pages" = 409201541;
+      "Numbers" = 361304891;
+      "Pages" = 361309726;
       "Speedtest" = 1153157709;
       "The Clock" = 488764545;
       "The Unarchiver" = 425424353;
