@@ -1,0 +1,62 @@
+diff --git a/src/main.rs b/src/main.rs
+index 0c5cbd6..2d7fc17 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -54,6 +54,12 @@ pub struct Opts {
+     #[arg(long)]
+     nom: bool,
+
++    /// Use `rom` instead of `nix` for running commands.
++    ///
++    /// This doesn't affect `nix-shell`, which `rom` doesn't support.
++    #[arg(long, conflicts_with = "nom")]
++    rom: bool,
++
+     /// Extra arguments to add to the invocation of the shell.
+     ///
+     /// Mostly useful for testing.
+@@ -126,7 +132,13 @@ fn main() -> miette::Result<()> {
+                 } else {
+                     "nix-your-shell"
+                 },
+-                extra_args => if opts.nom { vec!["--nom"] } else { vec![] },
++                extra_args => if opts.nom {
++                    vec!["--nom"]
++                } else if opts.rom {
++                    vec!["--rom"]
++                } else {
++                    vec![]
++                },
+                 shell => shell.path.as_str(),
+             );
+
+@@ -152,14 +164,22 @@ fn main() -> miette::Result<()> {
+         }
+
+         Command::Nix { args } => {
+-            let new_args = nix::transform_nix(args, shell.path.as_str(), opts.shell_args);
+-            let prog = if opts.nom
+-                && new_args
+-                    .subcommand
+-                    .map(|subcommand| ["shell", "build", "develop"].contains(&subcommand.as_str()))
+-                    .unwrap_or(false)
+-            {
++            let mut new_args = nix::transform_nix(args, shell.path.as_str(), opts.shell_args);
++            let can_monitor = new_args
++                .subcommand
++                .as_deref()
++                .is_some_and(|subcommand| ["shell", "build", "develop"].contains(&subcommand));
++            let prog = if opts.nom && can_monitor {
+                 "nom"
++            } else if opts.rom
++                && can_monitor
++                // `rom` needs the subcommand to come first, and doesn't have Nix's manuals.
++                && new_args.args.first() == new_args.subcommand.as_ref()
++                && !new_args.args.iter().any(|arg| arg == "--help")
++            {
++                // `rom` only passes arguments on to `nix` if they come after a `--`.
++                new_args.args.insert(1, "--".to_owned());
++                "rom"
+             } else {
+                 "nix"
+             };
