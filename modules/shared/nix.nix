@@ -31,6 +31,7 @@ in
         ];
         connect-timeout = 5;
         http-connections = 32;
+        http3 = true;
         flake-registry = "/etc/nix/registry.json";
         always-allow-substitutes = true;
       };
