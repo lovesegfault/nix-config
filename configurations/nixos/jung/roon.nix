@@ -1,6 +1,6 @@
 # Roon is proprietary and ARC leaves one of its ports open to the internet, so
-# it gets a VM to itself. The VM is a separate machine on the LAN: macvtap keeps
-# it from talking to jung, and it isn't on the tailnet.
+# it gets a VM to itself. The VM is a separate machine on the IoT VLAN: jung
+# tags its traffic so it can't pick another, and it isn't on the tailnet.
 #
 # There's no way to log into it. Its journal goes to microvm@roon.service's, and
 # Roon's own logs are in /nix/state/var/lib/roon-server.
@@ -36,7 +36,7 @@ let
             id = "vm-roon";
             inherit mac;
             macvtap = {
-              link = "eno1";
+              link = "iot";
               mode = "bridge";
             };
           }
@@ -72,7 +72,7 @@ let
         useNetworkd = true;
       };
 
-      systemd.network.networks.lan = {
+      systemd.network.networks."10-lan" = {
         matchConfig.MACAddress = mac;
         DHCP = "yes";
         # So the router can give it a fixed address by MAC.
@@ -151,7 +151,40 @@ in
 
   microvm.vms.roon.config = guest;
 
-  systemd.services."microvm-virtiofsd@roon".unitConfig.RequiresMountsFor = [ music ];
+  # jung only carries the VLAN for the VM, whose traffic skips this chain.
+  networking.firewall.extraCommands = "ip46tables -I nixos-fw -i iot -j DROP";
+
+  systemd = {
+    network = {
+      netdevs."10-iot" = {
+        netdevConfig = {
+          Kind = "vlan";
+          Name = "iot";
+        };
+        vlanConfig.Id = 20;
+      };
+      networks = {
+        "20-eth".vlan = [ "iot" ];
+        # Has to sort before 20-eth, which matches the MAC this link inherits.
+        "10-iot" = {
+          matchConfig.Name = "iot";
+          linkConfig.RequiredForOnline = "no";
+          networkConfig = {
+            IPv6AcceptRA = false;
+            LinkLocalAddressing = "no";
+          };
+        };
+      };
+    };
+
+    services = {
+      "microvm-macvtap-interfaces@" = {
+        after = [ "sys-subsystem-net-devices-iot.device" ];
+        wants = [ "sys-subsystem-net-devices-iot.device" ];
+      };
+      "microvm-virtiofsd@roon".unitConfig.RequiresMountsFor = [ music ];
+    };
+  };
 
   # microvm.nix turns these on for VMs that share memory or a bridge. This one
   # does neither: the first is a side channel, and the second lets any user add
