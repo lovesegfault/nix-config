@@ -45,6 +45,9 @@ let
         vcpu = 4;
         mem = 4096;
         machineId = "18bdb728-ce01-4c97-a1aa-a3143321af20";
+        # O_DIRECT on ZFS gives the disk 128K blocks, which Linux refuses:
+        # https://github.com/cloud-hypervisor/cloud-hypervisor/issues/9586
+        storeDiskDirect = false;
         # How it tells systemd on plato that it's done booting.
         vsock.cid = 3;
         interfaces = [
