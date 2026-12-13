@@ -34,7 +34,7 @@ in
         greedy = true;
       }
       {
-        name = "balenaetcher";
+        name = "etcher";
         greedy = true;
       }
       {
@@ -43,10 +43,6 @@ in
       }
       {
         name = "claude";
-        greedy = true;
-      }
-      {
-        name = "daisydisk";
         greedy = true;
       }
       {
@@ -105,10 +101,8 @@ in
         name = "tailscale-app";
         greedy = true;
       }
-      # Thaw 3, the line that supports macOS 27, is only published as a
-      # prerelease; switch to the plain "thaw" cask once 3.x ships stable.
       {
-        name = "thaw@beta";
+        name = "thaw";
         greedy = true;
       }
       {
