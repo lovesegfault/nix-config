@@ -122,18 +122,19 @@
 # When to re-enroll:
 #   - Secure Boot policy changes (enrolling/removing signing keys)
 #   - Secure Boot being disabled/re-enabled
+#   - fwupd updating a Secure Boot database: UEFI dbx, UEFI CA, KEK CA, etc.
 #   - After any PCR 7-affecting changes
 #
-# NOTE: Firmware/BIOS updates do NOT require re-enrollment since we only
+# NOTE: BIOS updates by themselves do NOT require re-enrollment since we only
 #       bind to PCR 7 (Secure Boot), not PCR 0 (firmware) or PCR 2 (OptionROMs)
 #
 # How to re-enroll:
 #   1. Boot with passphrase (TPM2 will fail, fallback works)
-#   2. sudo systemd-cryptenroll /dev/zvol/{poolName}/{credstoreDatasetName} --wipe-slot=tpm2
-#   3. sudo systemd-cryptenroll /dev/zvol/{poolName}/{credstoreDatasetName} \
+#   2. sudo systemd-cryptenroll /dev/zvol/{poolName}/{credstoreDatasetName} \
+#        --wipe-slot=tpm2 \
 #        --tpm2-device=auto \
 #        --tpm2-pcrs=7+15:sha256=0000000000000000000000000000000000000000000000000000000000000000
-#   4. Reboot to test
+#   3. Reboot to test
 #
 # ============================================================================
 # TROUBLESHOOTING
