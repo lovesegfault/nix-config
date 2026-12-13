@@ -14,7 +14,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 1am"],
+    "schedule": ["before 5am"],
     "commitMessageAction": "update",
     "prBodyDefinitions": {
       "Change": "All flake inputs updated"
