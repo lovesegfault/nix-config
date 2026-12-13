@@ -26,8 +26,6 @@ in
         cores = 0;
         max-jobs = "auto";
         experimental-features = [
-          "auto-allocate-uids"
-          "configurable-impure-env"
           "flakes"
           "nix-command"
         ];
@@ -35,7 +33,6 @@ in
         http-connections = 32;
         flake-registry = "/etc/nix/registry.json";
         always-allow-substitutes = true;
-        impure-env = [ "NIXPKGS_ALLOW_UNFREE" ];
       };
 
       distributedBuilds = true;
