@@ -19,8 +19,6 @@ in
   # Host-specific home-manager user config
   home-manager.users.bemeurer = {
     imports = [ self.homeModules.trusted ];
-    # c.f. https://github.com/danth/stylix/issues/865
-    nixpkgs.overlays = lib.mkForce null;
     programs.git.settings.gpg.ssh.program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
   };
 
