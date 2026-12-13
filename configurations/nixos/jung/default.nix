@@ -150,6 +150,7 @@ in
       matchConfig.MACAddress = "1c:83:41:30:ab:9b";
       dhcpV4Config.RouteMetric = 10;
       ipv6AcceptRAConfig.RouteMetric = 10;
+      networkConfig.MulticastDNS = true;
     };
     wifi = {
       DHCP = "yes";
