@@ -82,10 +82,6 @@ in
         greedy = true;
       }
       {
-        name = "macupdater";
-        greedy = true;
-      }
-      {
         name = "roon";
         greedy = true;
       }
