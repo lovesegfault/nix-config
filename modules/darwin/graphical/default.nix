@@ -9,110 +9,36 @@ in
   ];
 
   homebrew = {
+    greedyCasks = true;
     taps = [
       "1password/tap"
     ];
     casks = [
-      {
-        name = "1password";
-        greedy = true;
-      }
-      {
-        name = "1password-cli";
-        greedy = true;
-      }
-      {
-        name = "aldente";
-        greedy = true;
-      }
-      {
-        name = "alt-tab";
-        greedy = true;
-      }
-      {
-        name = "appcleaner";
-        greedy = true;
-      }
-      {
-        name = "etcher";
-        greedy = true;
-      }
-      {
-        name = "chatgpt";
-        greedy = true;
-      }
-      {
-        name = "claude";
-        greedy = true;
-      }
-      {
-        name = "element";
-        greedy = true;
-      }
-      {
-        name = "firefox";
-        greedy = true;
-      }
-      {
-        name = "geekbench";
-        greedy = true;
-      }
-      {
-        name = "ghostty";
-        greedy = true;
-      }
-      {
-        name = "google-chrome";
-        greedy = true;
-      }
-      {
-        name = "languagetool-desktop";
-        greedy = true;
-      }
-      {
-        name = "launchcontrol";
-        greedy = true;
-      }
-      {
-        name = "lunar";
-        greedy = true;
-      }
-      {
-        name = "macs-fan-control";
-        greedy = true;
-      }
-      {
-        name = "roon";
-        greedy = true;
-      }
-      {
-        name = "signal";
-        greedy = true;
-      }
-      {
-        name = "spotify";
-        greedy = true;
-      }
-      {
-        name = "tailscale-app";
-        greedy = true;
-      }
-      {
-        name = "thaw";
-        greedy = true;
-      }
-      {
-        name = "vicinae";
-        greedy = true;
-      }
-      {
-        name = "visual-studio-code";
-        greedy = true;
-      }
-      {
-        name = "zoom";
-        greedy = true;
-      }
+      "1password"
+      "1password-cli"
+      "aldente"
+      "alt-tab"
+      "appcleaner"
+      "etcher"
+      "chatgpt"
+      "claude"
+      "element"
+      "firefox"
+      "geekbench"
+      "ghostty"
+      "google-chrome"
+      "languagetool-desktop"
+      "launchcontrol"
+      "lunar"
+      "macs-fan-control"
+      "roon"
+      "signal"
+      "spotify"
+      "tailscale-app"
+      "thaw"
+      "vicinae"
+      "visual-studio-code"
+      "zoom"
     ];
     masApps = {
       "Keynote" = 361285480;
