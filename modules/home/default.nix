@@ -24,7 +24,6 @@ in
     neovim
     ssh
     starship
-    television
     tmux
     xdg
     zsh
