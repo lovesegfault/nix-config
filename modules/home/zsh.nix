@@ -31,7 +31,7 @@
       {
         name = "vi-mode";
         src = pkgs.zsh-vi-mode;
-        file = "share/zsh/zsh-vi-mode/zsh-vi-mode.plugin.zsh";
+        file = "share/zsh-vi-mode/zsh-vi-mode.plugin.zsh";
       }
       {
         name = "fast-syntax-highlighting";
@@ -85,6 +85,11 @@
         fi
       ''
     ];
+    localVariables = {
+      # By default zsh-vi-mode sets its keys up at the first prompt, which undoes
+      # the bindings that atuin, fzf and initContent make after it's loaded.
+      ZVM_INIT_MODE = "sourcing";
+    };
     sessionVariables = {
       RPROMPT = "";
     };
