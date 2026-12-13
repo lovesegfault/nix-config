@@ -32,7 +32,6 @@
       "video"
     ]
     ++ lib.optionals config.services.unbound.enable [ "unbound" ]
-    ++ lib.optionals config.services.transmission.enable [ "transmission" ]
     ++ lib.optionals config.virtualisation.docker.enable [ "docker" ]
     ++ lib.optionals config.virtualisation.libvirtd.enable [ "libvirtd" ]
     ++ lib.optionals config.virtualisation.kvmgt.enable [ "kvm" ]
