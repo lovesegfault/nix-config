@@ -34,7 +34,8 @@ in
       ncurses
       openssh
     ];
-    systemPath = lib.mkBefore [
+    # After Nix's own directories, before the system's.
+    systemPath = lib.mkOrder 1100 [
       "/opt/homebrew/bin"
       "/opt/homebrew/sbin"
     ];
