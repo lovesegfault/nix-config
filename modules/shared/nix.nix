@@ -1,9 +1,26 @@
 # Shared nix settings for NixOS and Darwin
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
 in
 {
+  # TODO: Remove once nixpkgs has Nix 2.36.1.
+  assertions = [
+    {
+      assertion =
+        lib.versionOlder pkgs.curl.version "8.24" || lib.versionAtLeast config.nix.package.version "2.36.1";
+      message = ''
+        Nix ${config.nix.package.version} can hang forever on downloads with curl ${pkgs.curl.version}.
+        c.f. https://github.com/NixOS/nix/pull/17010
+      '';
+    }
+  ];
+
   nix = lib.mkMerge [
     {
       package = pkgs.nixVersions.latest;
