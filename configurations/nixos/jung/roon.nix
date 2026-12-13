@@ -151,8 +151,17 @@ in
 
   microvm.vms.roon.config = guest;
 
-  # jung only carries the VLAN for the VM, whose traffic skips this chain.
-  networking.firewall.extraCommands = "ip46tables -I nixos-fw -i iot -j DROP";
+  # jung only carries the VLAN for the VM, whose traffic skips these chains.
+  # Anything jung sent there itself would carry eno1's MAC, and UniFi would think
+  # jung had left the main network.
+  networking.firewall = {
+    extraCommands = ''
+      ip46tables -I nixos-fw -i iot -j DROP
+      ip46tables -I OUTPUT -o iot -j DROP
+    '';
+    # The firewall only cleans up its own chains.
+    extraStopCommands = "ip46tables -D OUTPUT -o iot -j DROP 2>/dev/null || true";
+  };
 
   systemd = {
     network = {
