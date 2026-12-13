@@ -3,7 +3,21 @@
 # nixpkgs wraps python-based tmux plugins (extrakto, tmux-which-key).
 final: prev:
 let
-  pythonEnv = final.python3.withPackages (ps: [ ps.libtmux ]);
+  # These tests don't expect /tmp to be a symlink or the build directory to be
+  # too long for a socket path, and on macOS both are the case.
+  libtmux =
+    ps:
+    ps.libtmux.overridePythonAttrs (old: {
+      disabledTests =
+        (old.disabledTests or [ ])
+        ++ final.lib.optionals final.stdenv.hostPlatform.isDarwin [
+          "test_long_symlinked_tmpdir_is_measured_after_resolving"
+          "test_server_context_manager_spares_the_default_socket"
+          "test_server_sessions_missing_socket_returns_empty"
+          "test_unusable_tmux_tmpdir_falls_back_to_tmp"
+        ];
+    });
+  pythonEnv = final.python3.withPackages (ps: [ (libtmux ps) ]);
 in
 {
   tmuxPlugins = prev.tmuxPlugins // {
