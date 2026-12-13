@@ -22,6 +22,9 @@ with config.networking;
           insecureSkipHostcheck = true;
           insecureAdminAccess = true;
         };
+        # jung's router has UPnP and NAT-PMP off. This also turns off STUN, but
+        # these hosts reach each other without it.
+        options.natEnabled = false;
       };
     };
     nginx.virtualHosts."syncthing.${hostName}.meurer.org" = {
