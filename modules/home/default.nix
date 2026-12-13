@@ -45,7 +45,7 @@ in
         ccinit
         mosh
         nix-closure-size
-        nix-output-monitor
+        rom
         rsync
         truecolor-check
       ]

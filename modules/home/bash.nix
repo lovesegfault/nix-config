@@ -17,7 +17,7 @@
         export SSH_AUTH_SOCK="$CONST_SSH_SOCK"
       fi
 
-      source <(${pkgs.nix-your-shell}/bin/nix-your-shell --nom bash)
+      source <(${pkgs.nix-your-shell}/bin/nix-your-shell --rom bash)
 
       # 1Password CLI
       if [ -e "$HOME/.config/op/plugins.sh" ]; then

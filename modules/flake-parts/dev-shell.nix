@@ -23,9 +23,9 @@
             config.treefmt.build.wrapper
             cachix
             nil
-            nix-output-monitor
             nix-tree
             nix-fast-build
+            rom
 
             # GitHub Actions
             act

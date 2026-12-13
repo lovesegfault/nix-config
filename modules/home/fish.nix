@@ -8,7 +8,7 @@
         set -g fish_greeting
       '')
       (lib.mkAfter ''
-        ${pkgs.nix-your-shell}/bin/nix-your-shell --nom fish | source
+        ${pkgs.nix-your-shell}/bin/nix-your-shell --rom fish | source
 
         fish_vi_key_bindings insert
 
