@@ -26,6 +26,10 @@ let
   host6 = "fd70:706c:6174:6f::1";
   guest6 = "fd70:706c:6174:6f::2";
 
+  # Transmission stops everything while it moves a finished download. Inside of
+  # one share plato can clone it, but between two the VM has to copy it.
+  incomplete = "/mnt/emp-next/.incomplete";
+
   peerPort = 51413;
   rpcPort = 9091;
 
@@ -48,7 +52,7 @@ let
         # O_DIRECT on ZFS gives the disk 128K blocks, which Linux refuses:
         # https://github.com/cloud-hypervisor/cloud-hypervisor/issues/9586
         storeDiskDirect = false;
-        # How it tells systemd on plato that it's done booting.
+        # Without one, microvm.nix warns. It's not used: see the service on plato.
         vsock.cid = 3;
         interfaces = [
           {
@@ -80,6 +84,12 @@ let
                 mountPoint = dir;
               }) dirs
             );
+      };
+
+      fileSystems."/mnt/emp-staging" = {
+        device = incomplete;
+        fsType = "none";
+        options = [ "bind" ];
       };
 
       networking = {
@@ -124,7 +134,7 @@ let
             ];
             # After a reboot, with nothing cached, it takes longer than the default
             # 90 seconds to load all of the torrents.
-            TimeoutStartSec = startTimeout;
+            TimeoutStartSec = 15 * 60;
           };
         };
       };
@@ -148,7 +158,8 @@ let
             incomplete-dir-enabled = true;
             watch-dir = "/mnt/emp-watch";
             watch-dir-enabled = true;
-            # inotify doesn't see what plato does to a shared directory.
+            # inotify doesn't see what plato does to a shared directory, so this
+            # looks at every file in it every five seconds.
             watch-dir-force-generic = true;
             peer-port = peerPort;
             # There's no router to ask, or a LAN to find peers on.
@@ -205,20 +216,14 @@ let
 
   dirs = [
     "/mnt/emp-next"
-    "/mnt/emp-staging"
     "/mnt/emp-watch"
     "/mnt/movies"
   ];
-  startTimeout = 15 * 60;
 in
 {
   imports = [ inputs.microvm.nixosModules.host ];
 
-  microvm = {
-    # It's up once Transmission is.
-    host.startupTimeout = startTimeout;
-    vms.transmission.config = guest;
-  };
+  microvm.vms.transmission.config = guest;
 
   networking = {
     firewall.interfaces.${link} = {
@@ -288,24 +293,51 @@ in
       };
   };
 
-  systemd.network.networks."30-${link}" = {
-    matchConfig.Name = link;
-    address = [
-      "${host4}/30"
-      "${host6}/126"
-    ];
-    linkConfig.RequiredForOnline = "no";
-    networkConfig = {
-      IPv6AcceptRA = false;
-      LLMNR = false;
-      MulticastDNS = false;
+  systemd = {
+    network.networks."30-${link}" = {
+      matchConfig.Name = link;
+      address = [
+        "${host4}/30"
+        "${host6}/126"
+      ];
+      linkConfig.RequiredForOnline = "no";
+      networkConfig = {
+        IPv6AcceptRA = false;
+        LLMNR = false;
+        MulticastDNS = false;
+      };
     };
-  };
 
-  systemd.services."microvm-virtiofsd@transmission".unitConfig.RequiresMountsFor = [
-    state
-  ]
-  ++ dirs;
+    services = {
+      # The VM's message that it's up can get lost, and then systemd would kill it:
+      # https://github.com/microvm-nix/microvm.nix/issues/637
+      "microvm@transmission".serviceConfig.Type = lib.mkForce "exec";
+
+      "microvm-virtiofsd@transmission".unitConfig.RequiresMountsFor = [ state ] ++ dirs;
+
+      # With thousands of files, looking at them all keeps Transmission too busy to
+      # do anything else. It doesn't look in subdirectories.
+      tidy-emp-watch = {
+        description = "Put away the torrents that Transmission has added";
+        serviceConfig = {
+          Type = "oneshot";
+          User = "transmission";
+        };
+        startAt = "daily";
+        script = ''
+          mkdir -p /mnt/emp-watch/added
+          find /mnt/emp-watch -maxdepth 1 -type f -name '*.added' \
+            -exec mv -n -t /mnt/emp-watch/added -- {} +
+        '';
+        unitConfig.RequiresMountsFor = [ "/mnt/emp-watch" ];
+      };
+    };
+    tmpfiles.rules = [
+      "d ${incomplete} 0774 transmission transmission"
+      # Stash scans emp-next, and shouldn't pick up unfinished downloads.
+      "f ${incomplete}/.stashignore 0644 transmission transmission - *"
+    ];
+  };
 
   security.acme.certs.${domain} = { };
 
